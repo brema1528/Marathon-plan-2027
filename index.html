@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>London Marathon 2027 — Training Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#C8382A; --dark:#0f0f0f; --cream:#F5F0E8; --gold:#C9A84C; --muted:#6b6b6b; --border:rgba(255,255,255,0.08); --green:#4caf7d; }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ background:var(--dark); color:var(--cream); font-family:'DM Sans',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+  /* HERO */
+  .hero{ position:relative; padding:70px 40px 50px; border-bottom:1px solid var(--border); overflow:hidden; }
+  .hero::before{ content:'42.2'; position:absolute; right:-10px; top:50%; transform:translateY(-50%); font-family:'Playfair Display',serif; font-size:200px; font-weight:900; color:rgba(200,56,42,0.06); letter-spacing:-10px; pointer-events:none; line-height:1; }
+  .hero-label{ font-family:'DM Mono',monospace; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--red); margin-bottom:16px; }
+  .hero h1{ font-family:'Playfair Display',serif; font-size:clamp(36px,6vw,68px); font-weight:900; line-height:1; margin-bottom:8px; }
+  .hero h1 span{ color:var(--red); }
+  .hero-sub{ font-size:13px; color:var(--muted); font-family:'DM Mono',monospace; margin-top:20px; display:flex; gap:28px; flex-wrap:wrap; }
+  .hero-sub span{ display:flex; align-items:center; gap:8px; }
+  .hero-sub span::before{ content:'—'; color:var(--red); }
+
+  /* TABS */
+  .tabs{ display:flex; border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none; padding:0 40px; }
+  .tabs::-webkit-scrollbar{ display:none; }
+  .tab{ padding:18px 22px; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; transition:all 0.2s; background:none; border-top:none; border-left:none; border-right:none; }
+  .tab:hover{ color:var(--cream); }
+  .tab.active{ color:var(--cream); border-bottom-color:var(--red); }
+
+  .content{ padding:40px; max-width:960px; }
+  .section{ display:none; }
+  .section.active{ display:block; }
+  .section-title{ font-family:'Playfair Display',serif; font-size:28px; margin-bottom:6px; }
+  .section-sub{ font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); margin-bottom:28px; letter-spacing:1px; }
+
+  .alert{ border-left:3px solid var(--red); padding:14px 18px; background:rgba(200,56,42,0.05); margin-bottom:24px; font-size:13px; color:#bbb; line-height:1.6; }
+  .alert strong{ color:var(--cream); display:block; margin-bottom:4px; }
+
+  /* WEEK CARDS */
+  .weeks-grid{ display:flex; flex-direction:column; gap:2px; }
+  .week-card{ background:#161616; border:1px solid var(--border); overflow:hidden; transition:border-color 0.2s; }
+  .week-card:hover{ border-color:rgba(200,56,42,0.25); }
+  .week-header{ display:flex; justify-content:space-between; align-items:center; padding:16px 20px; cursor:pointer; background:#1a1a1a; transition:background 0.2s; user-select:none; }
+  .week-header:hover{ background:#202020; }
+  .week-header-left{ display:flex; align-items:center; gap:14px; }
+  .week-num{ font-family:'DM Mono',monospace; font-size:10px; color:var(--red); letter-spacing:2px; }
+  .week-label{ font-size:14px; font-weight:500; }
+  .week-km{ font-family:'DM Mono',monospace; font-size:11px; color:var(--gold); }
+  .week-progress{ display:flex; align-items:center; gap:10px; }
+  .progress-dots{ display:flex; gap:5px; }
+  .dot{ width:8px; height:8px; border-radius:50%; border:1.5px solid var(--muted); background:transparent; transition:all 0.2s; cursor:pointer; }
+  .dot.done{ background:var(--red); border-color:var(--red); }
+  .chevron{ font-size:9px; color:var(--muted); margin-left:8px; transition:transform 0.25s; }
+  .week-body{ display:none; border-top:1px solid var(--border); }
+  .week-body.open{ display:block; }
+
+  /* RUN ROWS */
+  .run-row{ display:flex; align-items:flex-start; gap:14px; padding:14px 20px; border-bottom:1px solid var(--border); cursor:pointer; transition:background 0.15s; }
+  .run-row:last-child{ border-bottom:none; }
+  .run-row:hover{ background:rgba(255,255,255,0.02); }
+  .run-row.checked{ opacity:0.5; }
+  .run-checkbox{ width:20px; height:20px; border-radius:3px; border:1.5px solid var(--muted); flex-shrink:0; margin-top:1px; display:flex; align-items:center; justify-content:center; transition:all 0.2s; background:transparent; }
+  .run-row.checked .run-checkbox{ background:var(--red); border-color:var(--red); }
+  .run-checkbox svg{ display:none; }
+  .run-row.checked .run-checkbox svg{ display:block; }
+  .run-info{ flex:1; }
+  .run-title{ font-size:14px; font-weight:500; margin-bottom:3px; }
+  .run-detail{ font-size:12px; color:var(--muted); line-height:1.5; }
+  .run-badge{ font-family:'DM Mono',monospace; font-size:10px; padding:3px 8px; border-radius:2px; white-space:nowrap; flex-shrink:0; margin-top:2px; }
+  .badge-easy{ background:rgba(255,255,255,0.06); color:var(--muted); }
+  .badge-long{ background:rgba(200,56,42,0.2); color:#ff8070; }
+  .badge-tempo{ background:rgba(201,168,76,0.15); color:var(--gold); }
+  .badge-mp{ background:rgba(100,180,255,0.12); color:#8ab8ff; }
+  .badge-assess{ background:rgba(76,175,125,0.18); color:var(--green); }
+
+  /* ASSESSMENT CARD */
+  .assess-card{
+    border:1px solid rgba(76,175,125,0.35); background:rgba(76,175,125,0.04);
+    margin:2px 0; overflow:hidden;
+  }
+  .assess-header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 20px; cursor:pointer; background:rgba(76,175,125,0.06);
+    transition:background 0.2s; user-select:none;
+  }
+  .assess-header:hover{ background:rgba(76,175,125,0.1); }
+  .assess-header-left{ display:flex; align-items:center; gap:14px; }
+  .assess-tag{ font-family:'DM Mono',monospace; font-size:10px; color:var(--green); letter-spacing:2px; }
+  .assess-label{ font-size:14px; font-weight:500; }
+  .assess-body{ display:none; border-top:1px solid rgba(76,175,125,0.2); padding:24px 20px; }
+  .assess-body.open{ display:block; }
+  .assess-intro{ font-size:13px; color:#bbb; line-height:1.6; margin-bottom:20px; }
+  .assess-intro strong{ color:var(--cream); }
+
+  .time-input-row{ display:flex; gap:8px; align-items:center; margin-bottom:16px; flex-wrap:wrap; }
+  .time-input-row label{ font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); width:100%; margin-bottom:4px; }
+  .time-seg{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .time-seg span{ font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); }
+  .time-input{
+    width:56px; padding:8px; background:#222; border:1px solid var(--border);
+    color:var(--cream); font-family:'DM Mono',monospace; font-size:18px;
+    text-align:center; border-radius:3px; outline:none;
+    transition:border-color 0.2s;
+  }
+  .time-input:focus{ border-color:var(--green); }
+  .time-sep{ font-family:'DM Mono',monospace; font-size:20px; color:var(--muted); padding-bottom:18px; }
+  .assess-btn{
+    padding:10px 20px; background:var(--green); color:#0f0f0f; font-family:'DM Mono',monospace;
+    font-size:11px; letter-spacing:2px; text-transform:uppercase; border:none;
+    cursor:pointer; border-radius:3px; font-weight:500; transition:opacity 0.2s;
+    margin-top:2px;
+  }
+  .assess-btn:hover{ opacity:0.85; }
+
+  .assess-result{ margin-top:20px; display:none; }
+  .assess-result.show{ display:block; }
+  .result-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-bottom:16px; }
+  .result-cell{ background:#1e1e1e; padding:16px; border:1px solid var(--border); }
+  .result-cell-label{ font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:1px; margin-bottom:6px; }
+  .result-cell-value{ font-family:'Playfair Display',serif; font-size:22px; font-weight:700; }
+  .result-cell-value.green{ color:var(--green); }
+  .result-cell-value.gold{ color:var(--gold); }
+  .result-cell-value.red{ color:#ff8070; }
+  .result-verdict{ font-size:13px; color:#bbb; line-height:1.7; padding:14px 16px; background:rgba(76,175,125,0.05); border-left:3px solid var(--green); }
+  .result-verdict strong{ color:var(--cream); display:block; margin-bottom:4px; }
+
+  /* TABLES */
+  .pace-table{ width:100%; border-collapse:collapse; margin-bottom:28px; }
+  .pace-table th{ text-align:left; padding:10px 14px; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); }
+  .pace-table td{ padding:13px 14px; font-size:13px; border-bottom:1px solid var(--border); }
+  .pace-table tr:last-child td{ border-bottom:none; }
+  .pace-table td:first-child{ font-family:'DM Mono',monospace; color:var(--gold); font-size:12px; }
+  .pace-table tr:hover td{ background:rgba(255,255,255,0.02); }
+
+  /* TIMELINE */
+  .timeline{ display:grid; grid-template-columns:repeat(4,1fr); gap:2px; margin-bottom:32px; }
+  .tl-phase{ padding:14px; text-align:center; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px; text-transform:uppercase; }
+  .tl-phase.p1{ background:rgba(200,56,42,0.12); color:#e06b5f; }
+  .tl-phase.p2{ background:rgba(201,168,76,0.1); color:var(--gold); }
+  .tl-phase.p3{ background:rgba(100,180,100,0.1); color:#7dc87d; }
+  .tl-phase.p4{ background:rgba(150,150,255,0.1); color:#9999ff; }
+  .tl-phase .tl-label{ font-size:13px; font-family:'DM Sans',sans-serif; margin-top:4px; color:var(--cream); }
+
+  /* PRINCIPLES */
+  .principles{ display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-bottom:32px; }
+  .principle{ background:#161616; border:1px solid var(--border); padding:22px; }
+  .principle-num{ font-family:'Playfair Display',serif; font-size:34px; font-weight:900; color:rgba(200,56,42,0.3); line-height:1; margin-bottom:8px; }
+  .principle-title{ font-size:14px; font-weight:500; margin-bottom:6px; }
+  .principle-body{ font-size:12px; color:var(--muted); line-height:1.6; }
+
+  /* NUTRITION */
+  .nutrition-grid{ display:grid; grid-template-columns:1fr 1fr; gap:2px; margin-bottom:28px; }
+  .nut-card{ background:#161616; border:1px solid var(--border); padding:24px; }
+  .nut-title{ font-family:'Playfair Display',serif; font-size:19px; margin-bottom:6px; }
+  .nut-sub{ font-family:'DM Mono',monospace; font-size:10px; color:var(--red); letter-spacing:2px; text-transform:uppercase; margin-bottom:14px; }
+  .nut-list{ list-style:none; display:flex; flex-direction:column; gap:9px; }
+  .nut-list li{ font-size:13px; line-height:1.5; color:#bbb; padding-left:14px; position:relative; }
+  .nut-list li::before{ content:'→'; position:absolute; left:0; color:var(--red); font-size:11px; }
+  .nut-list li strong{ color:var(--cream); }
+
+  /* GEL TIMELINE */
+  .gel-timeline{ display:flex; margin-bottom:28px; overflow-x:auto; border:1px solid var(--border); }
+  .gel-stop{ flex:1; min-width:72px; padding:12px 8px; text-align:center; border-right:1px solid var(--border); font-size:11px; }
+  .gel-stop:last-child{ border-right:none; }
+  .gel-stop .gel-km{ font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); }
+  .gel-stop .gel-action{ font-size:11px; margin-top:5px; color:var(--cream); }
+  .gel-stop.fuel{ background:rgba(200,56,42,0.08); }
+  .gel-stop.water{ background:rgba(100,150,255,0.05); }
+
+  /* PHASE CARD */
+  .phase-card{ background:#161616; border:1px solid var(--border); padding:28px; margin-bottom:24px; position:relative; overflow:hidden; }
+  .phase-card::after{ content:attr(data-bg); position:absolute; right:20px; top:10px; font-family:'Playfair Display',serif; font-size:72px; font-weight:900; color:rgba(255,255,255,0.03); line-height:1; pointer-events:none; }
+  .phase-tag{ font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--red); margin-bottom:6px; }
+  .phase-title{ font-family:'Playfair Display',serif; font-size:22px; font-weight:700; margin-bottom:4px; }
+  .phase-dates{ font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); margin-bottom:12px; }
+  .phase-goal{ font-size:13px; color:#aaa; line-height:1.6; }
+
+  @media(max-width:600px){
+    .hero{ padding:50px 20px 36px; }
+    .tabs{ padding:0 16px; }
+    .content{ padding:24px 16px; }
+    .timeline{ grid-template-columns:1fr 1fr; }
+    .principles{ grid-template-columns:1fr; }
+    .nutrition-grid{ grid-template-columns:1fr; }
+    .week-km{ display:none; }
+    .result-grid{ grid-template-columns:1fr 1fr; }
+    .time-input{ width:48px; font-size:16px; }
+  }
+</style>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#C8382A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Marathon Plan">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Training Plan · London 2027</div>
+  <h1>Sub-4 Hour<br><span>Marathon</span></h1>
+  <div class="hero-sub">
+    <span>Race Day: 25 April 2027</span>
+    <span>Target: 3:40</span>
+    <span>Pace: 5:11/km</span>
+    <span>47 weeks</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showSection('overview',this)">Overview</button>
+  <button class="tab" onclick="showSection('phase1',this)">Phase 1 — Base</button>
+  <button class="tab" onclick="showSection('phase2',this)">Phase 2 — Build</button>
+  <button class="tab" onclick="showSection('phase3',this)">Phase 3 — Peak</button>
+  <button class="tab" onclick="showSection('phase4',this)">Phase 4 — Taper</button>
+  <button class="tab" onclick="showSection('nutrition',this)">Nutrition</button>
+  <button class="tab" onclick="showSection('raceday',this)">Race Day</button>
+</div>
+
+<div class="content">
+
+<!-- OVERVIEW -->
+<div class="section active" id="overview">
+  <div class="section-title">Your Plan at a Glance</div>
+  <div class="section-sub">May 2026 → April 2027 · 3–4 runs per week · Tick off as you go</div>
+  <div class="timeline">
+    <div class="tl-phase p1">May–Aug 2026<div class="tl-label">Base Building</div></div>
+    <div class="tl-phase p2">Sep–Dec 2026<div class="tl-label">Marathon Build</div></div>
+    <div class="tl-phase p3">Jan–Mar 2027<div class="tl-label">Peak Training</div></div>
+    <div class="tl-phase p4">Apr 2027<div class="tl-label">Taper & Race</div></div>
+  </div>
+  <div class="alert">
+    <strong>Target: 3:40 — well inside sub-4</strong>
+    Your 4:50/km tempo pace puts you in strong shape. A 5:11/km marathon pace gives a comfortable buffer. Four fitness assessments are built into the plan — after each one you'll get a suggested revised target based on your actual fitness.
+  </div>
+  <table class="pace-table">
+    <thead><tr><th>Run Type</th><th>Pace</th><th>Feel</th></tr></thead>
+    <tbody>
+      <tr><td>Easy</td><td>6:05–6:30/km</td><td>Conversational — full sentences, no effort</td></tr>
+      <tr><td>Long Run</td><td>5:35–6:05/km</td><td>Comfortable — slight fatigue at the end</td></tr>
+      <tr><td>Tempo</td><td>4:50–5:00/km</td><td>Comfortably hard — short sentences only</td></tr>
+      <tr><td>Marathon Pace</td><td>5:08–5:13/km</td><td>Controlled — exactly race effort</td></tr>
+    </tbody>
+  </table>
+  <div class="section-title" style="font-size:20px;margin-bottom:14px;">Key Principles</div>
+  <div class="principles">
+    <div class="principle"><div class="principle-num">80</div><div class="principle-title">80/20 Rule</div><div class="principle-body">80% of all runs should be genuinely easy. Going too hard on easy days is the most common training mistake.</div></div>
+    <div class="principle"><div class="principle-num">+10</div><div class="principle-title">Weekly Increase Cap</div><div class="principle-body">Never increase total weekly km by more than 10% week-on-week. At your size, injury prevention is critical.</div></div>
+    <div class="principle"><div class="principle-num">1×</div><div class="principle-title">Long Run is Sacred</div><div class="principle-body">If a busy week means dropping a session, protect the long run above everything else.</div></div>
+    <div class="principle"><div class="principle-num">📊</div><div class="principle-title">4 Assessments</div><div class="principle-body">Fitness tests at weeks 8, 16, 28, and 38 tell you whether to raise your marathon target. Enter your time — get an instant verdict.</div></div>
+    <div class="principle"><div class="principle-num">Gut</div><div class="principle-title">Train Your Stomach</div><div class="principle-body">Take gels on every long run over 16 km. Your gut needs training just like your legs.</div></div>
+    <div class="principle"><div class="principle-num">Fe</div><div class="principle-title">Watch Your Iron</div><div class="principle-body">As a vegetarian at high mileage, iron deficiency is a real risk. Blood test in September and January.</div></div>
+  </div>
+</div>
+
+<!-- PHASE 1 -->
+<div class="section" id="phase1">
+  <div class="section-title">Phase 1 — Base Building</div>
+  <div class="section-sub">May → August 2026 · 16 weeks · 3 runs per week</div>
+  <div class="phase-card" data-bg="1">
+    <div class="phase-tag">Weeks 1–16</div>
+    <div class="phase-title">Building the Engine</div>
+    <div class="phase-dates">20 May – 31 August 2026</div>
+    <div class="phase-goal">Establish the rhythm of 3 runs per week. Long run builds from 14 to 24 km. Tempo runs introduced at week 6. Assessment at weeks 8 and 16.</div>
+  </div>
+  <div class="weeks-grid" id="phase1-weeks"></div>
+</div>
+
+<!-- PHASE 2 -->
+<div class="section" id="phase2">
+  <div class="section-title">Phase 2 — Marathon Build</div>
+  <div class="section-sub">September → December 2026 · 16 weeks · 4 runs per week</div>
+  <div class="phase-card" data-bg="2">
+    <div class="phase-tag">Weeks 17–32</div>
+    <div class="phase-title">Race-Specific Training</div>
+    <div class="phase-dates">1 September – 31 December 2026</div>
+    <div class="phase-goal">Marathon pace runs introduced. Fourth easy run added. Long run peaks at 29 km. Half marathon tune-up in November/December. Assessment at week 28.</div>
+  </div>
+  <div class="alert"><strong>November/December: Half Marathon Tune-Up</strong> Enter a race — the assessment at week 28 uses your half marathon time to project your marathon potential.</div>
+  <div class="weeks-grid" id="phase2-weeks"></div>
+</div>
+
+<!-- PHASE 3 -->
+<div class="section" id="phase3">
+  <div class="section-title">Phase 3 — Peak Training</div>
+  <div class="section-sub">January → March 2027 · 12 weeks · 4 runs per week</div>
+  <div class="phase-card" data-bg="3">
+    <div class="phase-tag">Weeks 33–44</div>
+    <div class="phase-title">The Hardest Months</div>
+    <div class="phase-dates">1 January – 31 March 2027</div>
+    <div class="phase-goal">Peak long run of 34 km. Maximum weekly km ~72. Final assessment at week 38 — your last chance to raise the target before taper.</div>
+  </div>
+  <div class="alert"><strong>March: Final Tune-Up Race</strong> A 10K or half marathon in early March. The assessment uses your time to confirm or revise your race-day target one last time.</div>
+  <div class="weeks-grid" id="phase3-weeks"></div>
+</div>
+
+<!-- PHASE 4 -->
+<div class="section" id="phase4">
+  <div class="section-title">Phase 4 — Taper</div>
+  <div class="section-sub">April 2027 · 3 weeks · Trust the training</div>
+  <div class="alert"><strong>The taper is not a reward — it's part of the plan</strong> You will feel sluggish and undertrained. This is completely normal. Do not add extra runs.</div>
+  <div class="weeks-grid" id="phase4-weeks"></div>
+</div>
+
+<!-- NUTRITION -->
+<div class="section" id="nutrition">
+  <div class="section-title">Fuelling the Training</div>
+  <div class="section-sub">Vegetarian · ~100kg · High training load</div>
+  <div class="alert"><strong>Your size matters here</strong> At your height and weight you burn significantly more than an average runner. Don't under-fuel — it leads to injury and poor adaptation.</div>
+  <div class="nutrition-grid">
+    <div class="nut-card"><div class="nut-sub">Runs under 60 min</div><div class="nut-title">Short Runs</div><ul class="nut-list"><li><strong>No gels needed.</strong> Glycogen stores are sufficient.</li><li>Light snack 60–90 min before if running on empty</li><li>Recover with protein within 30–45 min after</li></ul></div>
+    <div class="nut-card"><div class="nut-sub">Runs 60–90 min</div><div class="nut-title">Medium Runs</div><ul class="nut-list"><li>Carb-led meal 2–3 hours before</li><li><strong>One gel at 60 min</strong> if at tempo or MP effort</li><li>Carry water or plan a route with access</li></ul></div>
+    <div class="nut-card"><div class="nut-sub">Runs over 90 min</div><div class="nut-title">Long Runs</div><ul class="nut-list"><li>Carb-heavy dinner the night before</li><li>Porridge + banana 2–3 hrs before</li><li><strong>First gel at 45 min, then every 30–40 min</strong></li><li>Aim for 60–75g carbs/hr over 2 hours</li><li>Chocolate milk or protein shake straight after</li></ul></div>
+    <div class="nut-card"><div class="nut-sub">Daily Foundations</div><div class="nut-title">General Diet</div><ul class="nut-list"><li><strong>Protein:</strong> 160–200g/day — tofu, tempeh, lentils, eggs, yoghurt</li><li><strong>Iron:</strong> lentils, spinach, fortified cereals + vitamin C</li><li><strong>B12 + Vitamin D:</strong> supplement both</li><li><strong>Creatine:</strong> continue 3–5g daily</li></ul></div>
+  </div>
+  <div class="alert"><strong>Use SiS Go Isotonic gels throughout training</strong> London Marathon provides SiS gels on course. Train with them from the start so your stomach is used to them on race day.</div>
+</div>
+
+<!-- RACE DAY -->
+<div class="section" id="raceday">
+  <div class="section-title">Race Day</div>
+  <div class="section-sub">Sunday 25 April 2027 · Target: 3:40</div>
+  <div class="alert"><strong>Start slower than you think you need to</strong> The first 8 km feel effortless. Run them 15–20 sec/km slower than target pace. The back half is where sub-4 is won.</div>
+  <table class="pace-table" style="margin-bottom:28px;">
+    <thead><tr><th>Km</th><th>Target Pace</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>0–10 km</td><td>5:25–5:30/km</td><td>Deliberately slow. Ignore the crowd buzz. Bank energy.</td></tr>
+      <tr><td>11–21 km</td><td>5:08–5:13/km</td><td>Settle into marathon pace. Should feel controlled.</td></tr>
+      <tr><td>22–32 km</td><td>5:08–5:13/km</td><td>The real race starts here. Stay disciplined.</td></tr>
+      <tr><td>33–38 km</td><td>Hold pace</td><td>This will be hard. Shorten stride, keep cadence up.</td></tr>
+      <tr><td>39–42.2 km</td><td>Whatever you have</td><td>The Mall is in sight. Empty the tank.</td></tr>
+    </tbody>
+  </table>
+  <div class="section-title" style="font-size:18px;margin-bottom:12px;">In-Race Fuelling</div>
+  <div class="gel-timeline">
+    <div class="gel-stop water"><div class="gel-km">Km 0</div><div class="gel-action">Pre-race gel</div></div>
+    <div class="gel-stop fuel"><div class="gel-km">Km 10</div><div class="gel-action">Gel #1</div></div>
+    <div class="gel-stop water"><div class="gel-km">Km 13</div><div class="gel-action">Water</div></div>
+    <div class="gel-stop fuel"><div class="gel-km">Km 18</div><div class="gel-action">Gel #2</div></div>
+    <div class="gel-stop water"><div class="gel-km">Km 21</div><div class="gel-action">Halfway</div></div>
+    <div class="gel-stop fuel"><div class="gel-km">Km 26</div><div class="gel-action">Gel #3</div></div>
+    <div class="gel-stop water"><div class="gel-km">Km 29</div><div class="gel-action">Water</div></div>
+    <div class="gel-stop fuel"><div class="gel-km">Km 32</div><div class="gel-action">Gel #4</div></div>
+    <div class="gel-stop fuel"><div class="gel-km">Km 37</div><div class="gel-action">Gel #5</div></div>
+    <div class="gel-stop water"><div class="gel-km">Km 42</div><div class="gel-action">🏅 Finish</div></div>
+  </div>
+  <div class="alert"><strong>Tower Bridge (Km 21) & Canary Wharf (Km 29)</strong> Tower Bridge is electric — don't let it pull you too fast. Km 29 is where first-timers struggle. If you've paced right, this is where you overtake people.</div>
+</div>
+
+</div><!-- end .content -->
+
+<script>
+const STORAGE_KEY = 'lm2027_v2';
+
+// ─── ASSESSMENT CONFIG ────────────────────────────────────────────────────────
+// Riegel formula: T2 = T1 * (D2/D1)^1.06
+// We use 10K or half-marathon times to predict marathon time
+// then suggest a target 95% of predicted (buffer)
+
+const assessments = {
+  a8:  { id:'a8',  title:'Assessment 1', week:8,  event:'5 km time trial', dist:5,    type:'timetrial',
+         intro:'Run 5 km as fast as you comfortably can — not an all-out sprint, but a genuine hard effort you could sustain. Use a flat route or track. This is your first fitness benchmark.',
+         target:'Target: sub-23:00 puts you firmly on track for 3:40.' },
+  a16: { id:'a16', title:'Assessment 2', week:16, event:'10 km race or time trial', dist:10,   type:'timetrial',
+         intro:'Run 10 km at race effort — enter a local parkrun or 10K event if you can. A controlled hard effort on a measured course gives the most accurate data.',
+         target:'Target: sub-46:00 is a strong indicator for 3:40.' },
+  a28: { id:'a28', title:'Assessment 3', week:28, event:'Half marathon race', dist:21.1, type:'race',
+         intro:'This should be a proper half marathon race — the competitive atmosphere and measured course give the most reliable marathon predictor. Enter one in November or December.',
+         target:'Target: sub-1:42 is on track for 3:40. Sub-1:38 suggests you can target 3:30.' },
+  a38: { id:'a38', title:'Assessment 4', week:38, event:'10 km or half marathon race', dist:21.1, type:'race',
+         intro:'Final fitness check before taper. Enter a 10K or half marathon in early March. This is your last opportunity to raise the marathon target with confidence.',
+         target:'Target: sub-1:40 half confirms 3:40. Sub-1:35 suggests 3:25–3:30 is realistic.' },
+};
+
+// Riegel prediction: predicts marathon time from a shorter race
+function riegelPredict(timeSecs, distKm) {
+  // predict marathon (42.195km) from given distance/time
+  return timeSecs * Math.pow(42.195 / distKm, 1.06);
+}
+
+function fmtTime(totalSecs) {
+  const h = Math.floor(totalSecs / 3600);
+  const m = Math.floor((totalSecs % 3600) / 60);
+  const s = Math.round(totalSecs % 60);
+  if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function fmtPace(secsPerKm) {
+  const m = Math.floor(secsPerKm / 60);
+  const s = Math.round(secsPerKm % 60);
+  return `${m}:${String(s).padStart(2,'0')}/km`;
+}
+
+function calcAssessment(aid) {
+  const cfg = assessments[aid];
+  const hEl = document.getElementById(`inp-${aid}-h`);
+  const mEl = document.getElementById(`inp-${aid}-m`);
+  const sEl = document.getElementById(`inp-${aid}-s`);
+  const h = parseInt(hEl.value)||0, m = parseInt(mEl.value)||0, s = parseInt(sEl.value)||0;
+  const totalSecs = h*3600 + m*60 + s;
+  if (totalSecs < 60) { alert('Please enter a valid time.'); return; }
+
+  const predictedMarathon = riegelPredict(totalSecs, cfg.dist);
+  // Apply a 2% "real-world" fatigue factor on top
+  const adjusted = predictedMarathon * 1.02;
+  // Suggested target = 98% of adjusted (gives buffer)
+  const suggested = adjusted * 0.98;
+  const mpSecs = suggested / 42.195;
+
+  // Compare to current baseline 3:40 = 13200s
+  const current = 13200;
+  const diff = current - suggested;
+  const diffMins = Math.round(Math.abs(diff) / 60);
+
+  let verdict, verdictColor;
+  if (suggested < current - 300) { // more than 5 min faster
+    verdict = `Outstanding. Your fitness suggests you could target <strong>${fmtTime(suggested)}</strong> — that's ${diffMins} minutes faster than your current 3:40 plan. Consider revising your marathon pace to <strong>${fmtPace(mpSecs)}</strong> and updating your tempo and MP runs accordingly. Don't raise it all at once — step up by 5 minutes first and reassess how training feels.`;
+    verdictColor = 'green';
+  } else if (suggested < current - 60) { // 1–5 min faster
+    verdict = `Good news. Your fitness points to a target of <strong>${fmtTime(suggested)}</strong>. You have a small but meaningful edge over your current plan. You could nudge your marathon pace to <strong>${fmtPace(mpSecs)}</strong> — a modest upgrade that keeps a comfortable buffer.`;
+    verdictColor = 'gold';
+  } else if (suggested < current + 300) { // within 5 min either side
+    verdict = `Right on track. Your fitness aligns closely with your current 3:40 target. No changes needed — keep executing the plan as written. Your marathon pace of <strong>5:11/km</strong> remains the right call.`;
+    verdictColor = 'gold';
+  } else { // more than 5 min slower
+    verdict = `Your predicted time of <strong>${fmtTime(suggested)}</strong> is behind the 3:40 target. Don't panic — stay focused on easy running, recovery, and consistent training. Consider keeping your marathon pace at <strong>5:15–5:20/km</strong> for now and re-assess at the next checkpoint.`;
+    verdictColor = 'red';
+  }
+
+  const resEl = document.getElementById(`result-${aid}`);
+  resEl.innerHTML = `
+    <div class="result-grid">
+      <div class="result-cell">
+        <div class="result-cell-label">Your Time</div>
+        <div class="result-cell-value">${fmtTime(totalSecs)}</div>
+      </div>
+      <div class="result-cell">
+        <div class="result-cell-label">Predicted Marathon</div>
+        <div class="result-cell-value ${verdictColor}">${fmtTime(suggested)}</div>
+      </div>
+      <div class="result-cell">
+        <div class="result-cell-label">Suggested MP</div>
+        <div class="result-cell-value ${verdictColor}">${fmtPace(mpSecs)}</div>
+      </div>
+    </div>
+    <div class="result-verdict"><strong>Verdict</strong>${verdict}</div>
+  `;
+  resEl.classList.add('show');
+
+  // Save result
+  const store = loadStore();
+  store.assessments = store.assessments || {};
+  store.assessments[aid] = { h, m, s, predicted: Math.round(suggested) };
+  saveStore(store);
+}
+
+// ─── PLAN DATA ────────────────────────────────────────────────────────────────
+const phases = {
+  phase1: [
+    { week:1,  label:'Foundation',    km:29, runs:[
+      {type:'easy', title:'Easy Run',  dist:'6.5 km', detail:'Genuinely easy (6:05–6:30/km). Should feel almost too slow.'},
+      {type:'easy', title:'Easy Run',  dist:'8 km',   detail:'Easy effort. Add 4×20 sec strides at the end if feeling good.'},
+      {type:'long', title:'Long Run',  dist:'14 km',  detail:'Easy to moderate effort (5:35–6:05/km). Most important run of the week.'},
+    ]},
+    { week:2,  label:'Foundation',    km:32, runs:[
+      {type:'easy', title:'Easy Run',  dist:'6.5 km', detail:'Easy effort (6:05–6:30/km).'},
+      {type:'easy', title:'Easy Run',  dist:'8 km',   detail:'Easy effort.'},
+      {type:'long', title:'Long Run',  dist:'16 km',  detail:'Easy effort. Take water.'},
+    ]},
+    { week:3,  label:'Foundation',    km:34, runs:[
+      {type:'easy', title:'Easy Run',  dist:'8 km',   detail:'Easy effort.'},
+      {type:'easy', title:'Easy Run',  dist:'8 km',   detail:'Easy effort.'},
+      {type:'long', title:'Long Run',  dist:'17 km',  detail:'Easy throughout.'},
+    ]},
+    { week:4,  label:'Recovery',      km:27, runs:[
+      {type:'easy', title:'Easy Run',  dist:'6.5 km', detail:'Easy. Recovery week — back off the effort.'},
+      {type:'easy', title:'Easy Run',  dist:'6.5 km', detail:'Easy.'},
+      {type:'long', title:'Long Run',  dist:'13 km',  detail:'Cut-back week. Easy effort only.'},
+    ]},
+    { week:5,  label:'Build',         km:37, runs:[
+      {type:'easy', title:'Easy Run',  dist:'8 km',   detail:'Easy effort.'},
+      {type:'easy', title:'Easy Run',  dist:'10 km',  detail:'Easy effort.'},
+      {type:'long', title:'Long Run',  dist:'18 km',  detail:'Easy effort.'},
+    ]},
+    { week:6,  label:'Tempo Intro',   km:40, runs:[
+      {type:'easy',  title:'Easy Run', dist:'8 km',   detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'10 km',  detail:'3 km warm-up, 5 km at 4:50–5:00/km, 2 km cool-down. First tempo of the plan.'},
+      {type:'long',  title:'Long Run', dist:'19 km',  detail:'Easy effort. Take a gel at km 11.'},
+    ]},
+    { week:7,  label:'Build',         km:43, runs:[
+      {type:'easy',  title:'Easy Run', dist:'10 km',  detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'11 km',  detail:'3 km warm-up, 6 km at 4:50/km, 2 km cool-down.'},
+      {type:'long',  title:'Long Run', dist:'19 km',  detail:'Easy effort. Gel at km 11.'},
+    ]},
+    { week:8,  label:'Recovery + Assessment', km:34, assess:'a8', runs:[
+      {type:'easy',  title:'Easy Run', dist:'8 km',   detail:'Easy. Recovery week.'},
+      {type:'easy',  title:'Easy Run', dist:'8 km',   detail:'Easy.'},
+      {type:'long',  title:'Long Run', dist:'16 km',  detail:'Cut-back. Easy effort only.'},
+    ]},
+    { week:9,  label:'Build',         km:45, runs:[
+      {type:'easy',  title:'Easy Run', dist:'10 km',  detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'11 km',  detail:'3 km warm-up, 6 km at 4:50/km, 2 km cool-down.'},
+      {type:'long',  title:'Long Run', dist:'21 km',  detail:'Easy effort. Gels at km 11 and 17.'},
+    ]},
+    { week:10, label:'Build',         km:48, runs:[
+      {type:'easy',  title:'Easy Run', dist:'10 km',  detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'13 km',  detail:'3 km warm-up, 8 km at 4:50/km, 2 km cool-down.'},
+      {type:'long',  title:'Long Run', dist:'21 km',  detail:'Easy effort. Gels at km 11 and 17.'},
+    ]},
+    { week:11, label:'Build',         km:50, runs:[
+      {type:'easy',  title:'Easy Run', dist:'11 km',  detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'13 km',  detail:'3 km warm-up, 8 km at 4:50/km, 2 km cool-down.'},
+      {type:'long',  title:'Long Run', dist:'22 km',  detail:'Easy effort. Gels at km 11 and 17.'},
+    ]},
+    { week:12, label:'Recovery',      km:37, runs:[
+      {type:'easy',  title:'Easy Run', dist:'8 km',   detail:'Easy. Recovery week.'},
+      {type:'easy',  title:'Easy Run', dist:'10 km',  detail:'Easy.'},
+      {type:'long',  title:'Long Run', dist:'16 km',  detail:'Cut-back. Easy effort only.'},
+    ]},
+    { week:13, label:'Build',         km:52, runs:[
+      {type:'easy',  title:'Easy Run', dist:'11 km',  detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'13 km',  detail:'3 km warm-up, 8 km at 4:50/km, 2 km cool-down.'},
+      {type:'long',  title:'Long Run', dist:'24 km',  detail:'Easy effort. Gels at km 11, 17, and 21.'},
+    ]},
+    { week:14, label:'Build',         km:53, runs:[
+      {type:'easy',  title:'Easy Run', dist:'11 km',  detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'13 km',  detail:'3 km warm-up, 8 km at 4:50/km, 2 km cool-down.'},
+      {type:'long',  title:'Long Run', dist:'24 km',  detail:'Easy effort. Gel every 40–45 min.'},
+    ]},
+    { week:15, label:'Build',         km:55, runs:[
+      {type:'easy',  title:'Easy Run', dist:'13 km',  detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'13 km',  detail:'3 km warm-up, 8 km at 4:50/km, 2 km cool-down.'},
+      {type:'long',  title:'Long Run', dist:'24 km',  detail:'Easy effort. Gel every 40–45 min.'},
+    ]},
+    { week:16, label:'Recovery + Assessment', km:40, assess:'a16', runs:[
+      {type:'easy',  title:'Easy Run', dist:'10 km',  detail:'Easy. Recovery week before phase 2.'},
+      {type:'easy',  title:'Easy Run', dist:'11 km',  detail:'Easy.'},
+      {type:'long',  title:'Long Run', dist:'19 km',  detail:'Cut-back. Easy effort only.'},
+    ]},
+  ],
+  phase2: [
+    { week:17, label:'Phase 2 Entry', km:52, runs:[
+      {type:'easy', title:'Easy Run',       dist:'10 km', detail:'Easy effort.'},
+      {type:'mp',   title:'Marathon Pace',  dist:'11 km', detail:'3 km warm-up, 6 km at 5:08–5:13/km, 2 km cool-down. First race-pace work.'},
+      {type:'easy', title:'Easy Run',       dist:'6.5 km',detail:'Short recovery run. Genuinely easy.'},
+      {type:'long', title:'Long Run',       dist:'24 km', detail:'Gels at km 10, 16, and 21. Practice race-day fuelling.'},
+    ]},
+    { week:18, label:'Build',         km:55, runs:[
+      {type:'easy',  title:'Easy Run', dist:'10 km', detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'13 km', detail:'3 km warm-up, 8 km at 4:50/km, 2 km cool-down.'},
+      {type:'easy',  title:'Easy Run', dist:'8 km',  detail:'Easy effort.'},
+      {type:'long',  title:'Long Run', dist:'24 km', detail:'Easy effort. Gel every 40–45 min.'},
+    ]},
+    { week:19, label:'Build',         km:58, runs:[
+      {type:'easy', title:'Easy Run',      dist:'10 km', detail:'Easy effort.'},
+      {type:'mp',   title:'Marathon Pace', dist:'13 km', detail:'3 km warm-up, 8 km at 5:08–5:13/km, 2 km cool-down.'},
+      {type:'easy', title:'Easy Run',      dist:'8 km',  detail:'Easy effort.'},
+      {type:'long', title:'Long Run',      dist:'26 km', detail:'Gels at km 10, 16, and 21.'},
+    ]},
+    { week:20, label:'Recovery',      km:42, runs:[
+      {type:'easy', title:'Easy Run', dist:'8 km',   detail:'Easy. Recovery week.'},
+      {type:'easy', title:'Easy Run', dist:'10 km',  detail:'Easy.'},
+      {type:'easy', title:'Easy Run', dist:'6.5 km', detail:'Easy.'},
+      {type:'long', title:'Long Run', dist:'19 km',  detail:'Cut-back. Easy effort only.'},
+    ]},
+    { week:21, label:'Build',         km:61, runs:[
+      {type:'easy',  title:'Easy Run', dist:'11 km', detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'13 km', detail:'3 km warm-up, 8 km at 4:50/km, 2 km cool-down.'},
+      {type:'easy',  title:'Easy Run', dist:'8 km',  detail:'Easy effort.'},
+      {type:'long',  title:'Long Run', dist:'27 km', detail:'Gels at km 10, 16, and 22.'},
+    ]},
+    { week:22, label:'Build',         km:61, runs:[
+      {type:'easy', title:'Easy Run',      dist:'11 km', detail:'Easy effort.'},
+      {type:'mp',   title:'Marathon Pace', dist:'14 km', detail:'3 km warm-up, 9 km at 5:08–5:13/km, 2 km cool-down.'},
+      {type:'easy', title:'Easy Run',      dist:'8 km',  detail:'Easy effort.'},
+      {type:'long', title:'Long Run',      dist:'27 km', detail:'Gels at km 10, 16, and 22.'},
+    ]},
+    { week:23, label:'Build',         km:64, runs:[
+      {type:'easy',  title:'Easy Run', dist:'11 km', detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'14 km', detail:'3 km warm-up, 9 km at 4:50/km, 2 km cool-down.'},
+      {type:'easy',  title:'Easy Run', dist:'8 km',  detail:'Easy effort.'},
+      {type:'long',  title:'Long Run', dist:'29 km', detail:'Gels at km 10, 16, and 22. Longest run of Phase 2.'},
+    ]},
+    { week:24, label:'Recovery',      km:45, runs:[
+      {type:'easy', title:'Easy Run', dist:'10 km',  detail:'Easy. Recovery week.'},
+      {type:'easy', title:'Easy Run', dist:'10 km',  detail:'Easy.'},
+      {type:'easy', title:'Easy Run', dist:'6.5 km', detail:'Easy.'},
+      {type:'long', title:'Long Run', dist:'19 km',  detail:'Cut-back. Easy effort only.'},
+    ]},
+    { week:25, label:'Build',         km:63, runs:[
+      {type:'easy', title:'Easy Run',      dist:'11 km', detail:'Easy effort.'},
+      {type:'mp',   title:'Marathon Pace', dist:'14 km', detail:'3 km warm-up, 9 km at 5:08–5:13/km, 2 km cool-down.'},
+      {type:'easy', title:'Easy Run',      dist:'8 km',  detail:'Easy effort.'},
+      {type:'long', title:'Long Run',      dist:'27 km', detail:'Gels at km 10, 16, and 22.'},
+    ]},
+    { week:26, label:'Build',         km:63, runs:[
+      {type:'easy',  title:'Easy Run', dist:'11 km', detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'14 km', detail:'3 km warm-up, 9 km at 4:50/km, 2 km cool-down.'},
+      {type:'easy',  title:'Easy Run', dist:'8 km',  detail:'Easy effort.'},
+      {type:'long',  title:'Long Run', dist:'27 km', detail:'Gels at km 10, 16, and 22.'},
+    ]},
+    { week:27, label:'Build',         km:66, runs:[
+      {type:'easy', title:'Easy Run',      dist:'11 km', detail:'Easy effort.'},
+      {type:'mp',   title:'Marathon Pace', dist:'16 km', detail:'3 km warm-up, 11 km at 5:08–5:13/km, 2 km cool-down.'},
+      {type:'easy', title:'Easy Run',      dist:'10 km', detail:'Easy effort.'},
+      {type:'long', title:'Long Run',      dist:'27 km', detail:'Gels at km 10, 16, and 22.'},
+    ]},
+    { week:28, label:'Recovery + Assessment', km:45, assess:'a28', runs:[
+      {type:'easy', title:'Easy Run', dist:'10 km',  detail:'Easy. Recovery week.'},
+      {type:'easy', title:'Easy Run', dist:'10 km',  detail:'Easy.'},
+      {type:'easy', title:'Easy Run', dist:'6.5 km', detail:'Easy.'},
+      {type:'long', title:'Long Run', dist:'19 km',  detail:'Cut-back. Easy effort only.'},
+    ]},
+    { week:29, label:'Build',         km:66, runs:[
+      {type:'easy',  title:'Easy Run', dist:'11 km', detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'14 km', detail:'3 km warm-up, 9 km at 4:50/km, 2 km cool-down.'},
+      {type:'easy',  title:'Easy Run', dist:'10 km', detail:'Easy effort.'},
+      {type:'long',  title:'Long Run', dist:'29 km', detail:'Gels at km 10, 16, and 22.'},
+    ]},
+    { week:30, label:'Build',         km:66, runs:[
+      {type:'easy', title:'Easy Run',      dist:'11 km', detail:'Easy effort.'},
+      {type:'mp',   title:'Marathon Pace', dist:'16 km', detail:'3 km warm-up, 11 km at 5:08–5:13/km, 2 km cool-down.'},
+      {type:'easy', title:'Easy Run',      dist:'10 km', detail:'Easy effort.'},
+      {type:'long', title:'Long Run',      dist:'27 km', detail:'Gels at km 10, 16, and 22.'},
+    ]},
+    { week:31, label:'Build',         km:66, runs:[
+      {type:'easy',  title:'Easy Run', dist:'11 km', detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'14 km', detail:'3 km warm-up, 9 km at 4:50/km, 2 km cool-down.'},
+      {type:'easy',  title:'Easy Run', dist:'10 km', detail:'Easy effort.'},
+      {type:'long',  title:'Long Run', dist:'29 km', detail:'Gels at km 10, 16, 22, and 26.'},
+    ]},
+    { week:32, label:'Recovery',      km:45, runs:[
+      {type:'easy', title:'Easy Run', dist:'10 km',  detail:'Easy. End of Phase 2.'},
+      {type:'easy', title:'Easy Run', dist:'10 km',  detail:'Easy.'},
+      {type:'easy', title:'Easy Run', dist:'6.5 km', detail:'Easy.'},
+      {type:'long', title:'Long Run', dist:'19 km',  detail:'Cut-back. Easy effort only.'},
+    ]},
+  ],
+  phase3: [
+    { week:33, label:'Peak Entry',    km:64, runs:[
+      {type:'easy', title:'Easy Run',      dist:'11 km', detail:'Easy effort.'},
+      {type:'mp',   title:'Marathon Pace', dist:'16 km', detail:'3 km warm-up, 11 km at 5:11/km, 2 km cool-down. Most important quality session of the week.'},
+      {type:'easy', title:'Easy Run',      dist:'8 km',  detail:'Easy effort.'},
+      {type:'long', title:'Long Run',      dist:'30 km', detail:'Gels at km 10, 16, 22, 27. Start easy — last 5 km at marathon pace.'},
+    ]},
+    { week:34, label:'Peak Build',    km:66, runs:[
+      {type:'easy',  title:'Easy Run', dist:'11 km', detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'14 km', detail:'3 km warm-up, 9 km at 4:50/km, 2 km cool-down.'},
+      {type:'easy',  title:'Easy Run', dist:'10 km', detail:'Easy effort.'},
+      {type:'long',  title:'Long Run', dist:'30 km', detail:'Gel every 40–45 min.'},
+    ]},
+    { week:35, label:'Peak Build',    km:69, runs:[
+      {type:'easy', title:'Easy Run',      dist:'11 km', detail:'Easy effort.'},
+      {type:'mp',   title:'Marathon Pace', dist:'19 km', detail:'3 km warm-up, 14 km at 5:11/km, 2 km cool-down.'},
+      {type:'easy', title:'Easy Run',      dist:'8 km',  detail:'Easy effort.'},
+      {type:'long', title:'Long Run',      dist:'30 km', detail:'Gel every 40–45 min.'},
+    ]},
+    { week:36, label:'Recovery',      km:48, runs:[
+      {type:'easy', title:'Easy Run', dist:'10 km', detail:'Easy. Recovery week.'},
+      {type:'easy', title:'Easy Run', dist:'10 km', detail:'Easy.'},
+      {type:'easy', title:'Easy Run', dist:'8 km',  detail:'Easy.'},
+      {type:'long', title:'Long Run', dist:'21 km', detail:'Cut-back. Easy effort only.'},
+    ]},
+    { week:37, label:'Peak Build',    km:69, runs:[
+      {type:'easy', title:'Easy Run',      dist:'11 km', detail:'Easy effort.'},
+      {type:'mp',   title:'Marathon Pace', dist:'19 km', detail:'3 km warm-up, 14 km at 5:11/km, 2 km cool-down.'},
+      {type:'easy', title:'Easy Run',      dist:'8 km',  detail:'Easy effort.'},
+      {type:'long', title:'Long Run',      dist:'32 km', detail:'Gel every 40–45 min. Do not go faster than 5:35/km.'},
+    ]},
+    { week:38, label:'Peak Week + Assessment', km:72, assess:'a38', runs:[
+      {type:'easy', title:'Easy Run',      dist:'13 km', detail:'Easy effort.'},
+      {type:'mp',   title:'Marathon Pace', dist:'19 km', detail:'3 km warm-up, 14 km at 5:11/km, 2 km cool-down. Benchmark session of the entire plan.'},
+      {type:'easy', title:'Easy Run',      dist:'8 km',  detail:'Easy effort.'},
+      {type:'long', title:'Long Run',      dist:'34 km', detail:'Your longest run. Gel every 40–45 min. Do not go faster than 5:35/km.'},
+    ]},
+    { week:39, label:'Recovery',      km:50, runs:[
+      {type:'easy', title:'Easy Run', dist:'10 km', detail:'Easy. Recovery week — you earned it.'},
+      {type:'easy', title:'Easy Run', dist:'11 km', detail:'Easy.'},
+      {type:'easy', title:'Easy Run', dist:'8 km',  detail:'Easy.'},
+      {type:'long', title:'Long Run', dist:'21 km', detail:'Cut-back. Easy effort only.'},
+    ]},
+    { week:40, label:'Peak Consolidation', km:69, runs:[
+      {type:'easy', title:'Easy Run',      dist:'11 km', detail:'Easy effort.'},
+      {type:'mp',   title:'Marathon Pace', dist:'19 km', detail:'3 km warm-up, 14 km at 5:11/km, 2 km cool-down.'},
+      {type:'easy', title:'Easy Run',      dist:'8 km',  detail:'Easy effort.'},
+      {type:'long', title:'Long Run',      dist:'32 km', detail:'Gel every 40–45 min.'},
+    ]},
+    { week:41, label:'Peak Consolidation', km:66, runs:[
+      {type:'easy',  title:'Easy Run', dist:'11 km', detail:'Easy effort.'},
+      {type:'tempo', title:'Tempo Run',dist:'14 km', detail:'3 km warm-up, 9 km at 4:50/km, 2 km cool-down.'},
+      {type:'easy',  title:'Easy Run', dist:'10 km', detail:'Easy effort.'},
+      {type:'long',  title:'Long Run', dist:'29 km', detail:'Gel every 40–45 min.'},
+    ]},
+    { week:42, label:'Recovery',      km:48, runs:[
+      {type:'easy', title:'Easy Run', dist:'10 km', detail:'Easy. Recovery week.'},
+      {type:'easy', title:'Easy Run', dist:'10 km', detail:'Easy.'},
+      {type:'easy', title:'Easy Run', dist:'8 km',  detail:'Easy.'},
+      {type:'long', title:'Long Run', dist:'21 km', detail:'Cut-back. Easy effort only.'},
+    ]},
+    { week:43, label:'Final Peak',    km:64, runs:[
+      {type:'easy', title:'Easy Run',      dist:'11 km', detail:'Easy effort.'},
+      {type:'mp',   title:'Marathon Pace', dist:'16 km', detail:'3 km warm-up, 11 km at 5:11/km, 2 km cool-down.'},
+      {type:'easy', title:'Easy Run',      dist:'8 km',  detail:'Easy effort.'},
+      {type:'long', title:'Long Run',      dist:'27 km', detail:'Last big long run. Gel every 40–45 min.'},
+    ]},
+    { week:44, label:'Taper Begins',  km:50, runs:[
+      {type:'easy', title:'Easy Run',      dist:'10 km', detail:'Easy effort. Start of taper.'},
+      {type:'mp',   title:'Marathon Pace', dist:'13 km', detail:'3 km warm-up, 8 km at race pace, 2 km cool-down. Last quality session.'},
+      {type:'easy', title:'Easy Run',      dist:'8 km',  detail:'Easy effort.'},
+      {type:'long', title:'Long Run',      dist:'22 km', detail:'Last long run. Easy effort only — no heroics.'},
+    ]},
+  ],
+  phase4: [
+    { week:45, label:'Taper Week 2',  km:32, runs:[
+      {type:'easy', title:'Easy Run',             dist:'8 km',   detail:'Easy effort.'},
+      {type:'easy', title:'Easy Run + Strides',   dist:'6.5 km', detail:'Easy run with 4×20 sec strides at the end to keep legs sharp.'},
+      {type:'easy', title:'Easy Run',             dist:'6.5 km', detail:'Easy effort.'},
+      {type:'long', title:'Easy Long Run',        dist:'13 km',  detail:'Last longer run. Enjoy it.'},
+    ]},
+    { week:46, label:'Race Week 🏅',  km:14, runs:[
+      {type:'easy', title:'Easy Run',             dist:'6.5 km', detail:'Very easy. Just keeping legs moving.'},
+      {type:'easy', title:'Easy Run + Strides',   dist:'5 km',   detail:'3×20 sec light pickups. Keep it short.'},
+      {type:'easy', title:'Shakeout Jog',         dist:'3 km',   detail:'Optional. Very easy. Rest completely on Saturday.'},
+    ]},
+  ],
+};
+
+// ─── STORAGE ──────────────────────────────────────────────────────────────────
+function loadStore(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'); }catch{ return {}; } }
+function saveStore(d){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(d)); }catch{} }
+let store = loadStore();
+function isChecked(w,i){ return !!(store.runs && store.runs[`w${w}_r${i}`]); }
+function setChecked(w,i,v){ store.runs=store.runs||{}; store.runs[`w${w}_r${i}`]=v; saveStore(store); }
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+const BADGE = {easy:'badge-easy',long:'badge-long',tempo:'badge-tempo',mp:'badge-mp',assess:'badge-assess'};
+const BLABEL = {easy:'Easy',long:'Long Run',tempo:'Tempo',mp:'Marathon Pace'};
+const CHECK_SVG = `<svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function assessHtml(aid) {
+  const cfg = assessments[aid];
+  const saved = (store.assessments||{})[aid];
+  const sh = saved?String(saved.h).padStart(2,'0'):'';
+  const sm = saved?String(saved.m).padStart(2,'0'):'';
+  const ss = saved?String(saved.s).padStart(2,'0'):'';
+  return `
+  <div class="assess-card" id="ac-${aid}">
+    <div class="assess-header" onclick="toggleAssess('${aid}')">
+      <div class="assess-header-left">
+        <span class="assess-tag">📊 Assessment</span>
+        <span class="assess-label">${cfg.title} — ${cfg.event}</span>
+      </div>
+      <span class="chevron" id="achev-${aid}">▼</span>
+    </div>
+    <div class="assess-body" id="abody-${aid}">
+      <p class="assess-intro">${cfg.intro}<br><br><em style="color:var(--green)">${cfg.target}</em></p>
+      <div class="time-input-row">
+        <label>Enter your time</label>
+        <div class="time-seg">
+          <input class="time-input" id="inp-${aid}-h" type="number" min="0" max="9" placeholder="h" value="${sh}">
+          <span>hrs</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-seg">
+          <input class="time-input" id="inp-${aid}-m" type="number" min="0" max="59" placeholder="mm" value="${sm}">
+          <span>min</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-seg">
+          <input class="time-input" id="inp-${aid}-s" type="number" min="0" max="59" placeholder="ss" value="${ss}">
+          <span>sec</span>
+        </div>
+        <button class="assess-btn" onclick="calcAssessment('${aid}')">Calculate</button>
+      </div>
+      <div class="assess-result ${saved?'show':''}" id="result-${aid}"></div>
+    </div>
+  </div>`;
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function renderWeeks(phaseKey, containerId) {
+  const container = document.getElementById(containerId);
+  let html = '';
+  phases[phaseKey].forEach(w => {
+    const dots = w.runs.map((_,i) => `<div class="dot${isChecked(w.week,i)?' done':''}" data-week="${w.week}" data-run="${i}" onclick="dotClick(event,${w.week},${i})"></div>`).join('');
+    const rows = w.runs.map((r,i) => {
+      const done = isChecked(w.week,i);
+      return `<div class="run-row${done?' checked':''}" onclick="toggleRun(${w.week},${i})" data-week="${w.week}" data-run="${i}">
+        <div class="run-checkbox">${done?CHECK_SVG:''}</div>
+        <div class="run-info"><div class="run-title">${r.title} — ${r.dist}</div><div class="run-detail">${r.detail}</div></div>
+        <div class="run-badge ${BADGE[r.type]||'badge-easy'}">${BLABEL[r.type]||r.type}</div>
+      </div>`;
+    }).join('');
+
+    const assessBlock = w.assess ? assessHtml(w.assess) : '';
+
+    html += `<div class="week-card" id="week-${w.week}">
+      <div class="week-header" onclick="toggleWeek(event,${w.week})">
+        <div class="week-header-left">
+          <span class="week-num">WK ${w.week}</span>
+          <span class="week-label">${w.label}</span>
+          <span class="week-km">${w.km} km</span>
+        </div>
+        <div class="week-progress">
+          <div class="progress-dots">${dots}</div>
+          <span class="chevron" id="chev-${w.week}">▼</span>
+        </div>
+      </div>
+      <div class="week-body" id="body-${w.week}">
+        ${rows}
+        ${assessBlock}
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html;
+
+  // Restore saved assessment results
+  Object.keys(store.assessments||{}).forEach(aid => {
+    const s = store.assessments[aid];
+    if (s && document.getElementById(`result-${aid}`)) {
+      // Recalculate to repopulate result
+      const cfg = assessments[aid];
+      const totalSecs = (s.h||0)*3600 + (s.m||0)*60 + (s.s||0);
+      if (totalSecs > 60) calcAssessment(aid);
+    }
+  });
+}
+
+// ─── INTERACTIONS ─────────────────────────────────────────────────────────────
+function toggleWeek(e, wn) {
+  e.stopPropagation();
+  const body = document.getElementById(`body-${wn}`);
+  const chev = document.getElementById(`chev-${wn}`);
+  const open = body.classList.toggle('open');
+  chev.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+function toggleAssess(aid) {
+  const body = document.getElementById(`abody-${aid}`);
+  const chev = document.getElementById(`achev-${aid}`);
+  const open = body.classList.toggle('open');
+  chev.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+function toggleRun(w, i) {
+  const val = !isChecked(w, i);
+  setChecked(w, i, val);
+  document.querySelectorAll(`.run-row[data-week="${w}"][data-run="${i}"]`).forEach(el => {
+    el.classList.toggle('checked', val);
+    el.querySelector('.run-checkbox').innerHTML = val ? CHECK_SVG : '';
+  });
+  document.querySelectorAll(`.dot[data-week="${w}"][data-run="${i}"]`).forEach(el => el.classList.toggle('done', val));
+}
+
+function dotClick(e, w, i) { e.stopPropagation(); toggleRun(w, i); }
+
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+renderWeeks('phase1','phase1-weeks');
+renderWeeks('phase2','phase2-weeks');
+renderWeeks('phase3','phase3-weeks');
+renderWeeks('phase4','phase4-weeks');
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
